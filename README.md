@@ -54,6 +54,7 @@ See [examples/intel_gpu_openvino_demo.py](examples/intel_gpu_openvino_demo.py).
 - **작업**: [`docs/tasks/`](docs/tasks/) – TASK_001~014, task_log
 - **이슈 초안**: [`docs/issues/`](docs/issues/) – GitHub Issue용 초안
 - **현재 구조**: [CURRENT_ARCHITECTURE.md](docs/CURRENT_ARCHITECTURE.md) – 구현 상태 점검
+- **Rust 코어 전환 (rust-core 브랜치, 뼈대 단계)**: [docs/rust/PLAN.md](docs/rust/PLAN.md)
 
 | 문서 | 설명 |
 |------|------|

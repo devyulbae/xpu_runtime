@@ -1,0 +1,16 @@
+[package]
+name = "xpu-ffi"
+description = "xpuruntime stable C ABI (the contract every language binding builds on)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "xpuruntime"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+xpu-core.workspace = true
+xpu-backends.workspace = true
