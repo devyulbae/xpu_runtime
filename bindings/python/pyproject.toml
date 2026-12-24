@@ -1,0 +1,19 @@
+[build-system]
+requires = ["maturin==1.16.0"]
+build-backend = "maturin"
+
+[project]
+# 기존 C++ 기반 패키지(xpuruntime)와 겹치지 않도록 전환 기간에는 다른 이름을 쓴다.
+# Rust 코어가 C++ 기능을 넘어서면 xpuruntime으로 합친다 (docs/rust/PLAN.md 5절).
+name = "xpuruntime-rs"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dynamic = ["version"]
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "xpuruntime_rs._core"
+features = ["pyo3/extension-module"]

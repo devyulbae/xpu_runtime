@@ -1,0 +1,86 @@
+name: rust-core
+
+on:
+  push:
+    branches: [main, rust-core]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # 버전 고정: CONTRIBUTING.md의 표와 같이 유지한다.
+  CBINDGEN_VERSION: "0.29.4"
+  MATURIN_VERSION: "1.16.0"
+  PYTEST_VERSION: "8.4.2"
+
+jobs:
+  rust:
+    name: rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      # rustup이 rust-toolchain.toml의 1.97.0을 자동으로 설치한다.
+      - name: fmt
+        if: matrix.os == 'ubuntu-latest'
+        run: cargo fmt --all -- --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --all-features --exclude xpuruntime-python -- -D warnings
+      - name: test (default features)
+        run: cargo test --workspace --exclude xpuruntime-python
+      - name: test (all backend stubs)
+        run: cargo test --workspace --exclude xpuruntime-python --all-features
+
+  c-abi:
+    name: C ABI (header drift + smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo install cbindgen --version "=${CBINDGEN_VERSION}" --locked
+      - name: header must match the Rust source
+        run: |
+          cbindgen --config crates/xpu-ffi/cbindgen.toml --crate xpu-ffi --output crates/xpu-ffi/include/xpu.h
+          git diff --exit-code crates/xpu-ffi/include/xpu.h
+      - run: cargo build -p xpu-ffi
+      - name: C smoke test
+        run: |
+          gcc crates/xpu-ffi/tests/c/smoke.c -Icrates/xpu-ffi/include -Ltarget/debug -lxpuruntime -o smoke
+          LD_LIBRARY_PATH=target/debug ./smoke
+
+  python:
+    name: python binding
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: build and test
+        working-directory: bindings/python
+        run: |
+          python -m pip install "maturin==${MATURIN_VERSION}" "pytest==${PYTEST_VERSION}"
+          maturin build --release --out dist
+          python -m pip install dist/*.whl
+          python -m pytest -q tests
+
+  java:
+    name: java binding (JDK 25)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - run: cargo build -p xpu-ffi --release
+      - name: compile and run
+        working-directory: bindings/java
+        run: |
+          javac -d out src/main/java/io/github/devyulbae/xpuruntime/XpuRuntime.java
+          LD_LIBRARY_PATH=../../target/release java --enable-native-access=ALL-UNNAMED \
+            -cp out io.github.devyulbae.xpuruntime.XpuRuntime

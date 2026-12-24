@@ -75,3 +75,6 @@ coverage.xml
 *.errors.txt
 .DS_Store
 Thumbs.db
+
+# Rust
+/target/

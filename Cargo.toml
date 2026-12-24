@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/xpu-core",
+    "crates/xpu-kernels",
+    "crates/xpu-backends",
+    "crates/xpu-ffi",
+    "bindings/python",
+]
+
+[workspace.package]
+# 날짜 기반 버전: 0.0.YYYYMMDD (뼈대 단계)
+version = "0.0.20261214"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+repository = "https://github.com/devyulbae/xpu_runtime"
+
+[workspace.dependencies]
+xpu-core = { path = "crates/xpu-core" }
+xpu-kernels = { path = "crates/xpu-kernels" }
+xpu-backends = { path = "crates/xpu-backends" }
+xpu-ffi = { path = "crates/xpu-ffi" }
+# 외부 의존성은 모두 정확한 버전으로 고정한다 (=x.y.z).
+pyo3 = { version = "=0.30.1" }

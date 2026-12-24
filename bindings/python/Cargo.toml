@@ -1,0 +1,19 @@
+[package]
+name = "xpuruntime-python"
+description = "Python binding for the xpuruntime Rust core (PyO3)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+xpu-core.workspace = true
+xpu-backends.workspace = true
+# abi3-py310: 휠 하나로 Python 3.10 이상을 지원한다.
+pyo3 = { workspace = true, features = ["extension-module", "abi3-py310"] }

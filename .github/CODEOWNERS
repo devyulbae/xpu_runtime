@@ -1,0 +1,3 @@
+# 모든 변경은 메인테이너 리뷰가 필요하다.
+# main 브랜치 보호에서 "Require review from Code Owners"를 켜야 강제된다.
+* @devyulbae

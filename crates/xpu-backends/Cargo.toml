@@ -1,0 +1,23 @@
+[package]
+name = "xpu-backends"
+description = "xpuruntime backend runtimes (device enumeration, memory, streams) per accelerator family"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+xpu-core.workspace = true
+
+[features]
+# CPU 백엔드는 항상 포함한다. 나머지는 해당 SDK가 있는 환경에서만 켠다.
+default = []
+cuda = []
+hip = []
+metal = []
+vulkan = []
+tenstorrent = []
+ascend = []
+neuron = []
+all = ["cuda", "hip", "metal", "vulkan", "tenstorrent", "ascend", "neuron"]
